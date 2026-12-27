@@ -150,7 +150,8 @@ function resetDefaultMenu() {
 function addCart(id) {
   const item = cart.find(c => c.id === id);
   item ? item.qty++ : cart.push({ ...menu.find(m => m.id === id), qty: 1 });
-  togglePanel(true);
+  // Di layar HP tidak langsung menutupi menu; buka lewat tombol keranjang di bawah
+  if (window.innerWidth > 768) togglePanel(true);
   renderMenu();
   renderCart();
 }
