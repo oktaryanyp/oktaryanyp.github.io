@@ -15,7 +15,6 @@
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
 }
 
-/* Latar belakang gradasi hangat agar efek kaca buram terlihat jelas */
 body {
   color: var(--dark);
   height: 100vh;
@@ -34,6 +33,10 @@ body {
 .flex { display: flex; align-items: center; gap: 10px; }
 .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 button { cursor: pointer; border: none; background: none; font-size: 14px; color: var(--dark); }
+
+/* Toggle Desktop / Mobile Floating Cart */
+.mobile-only { display: none !important; }
+.desktop-only { display: flex; }
 
 /* Navbar Kaca */
 .navbar {
@@ -275,9 +278,8 @@ input[readonly] { background: rgba(235, 230, 220, 0.6); color: var(--muted); }
 
 /* Responsif & UX Smartphone */
 @media (max-width: 768px) {
-  .main { padding: 12px 12px 100px; }
+  .main { padding: 12px 12px 110px; }
 
-  /* Navbar ringkas & tidak bertumpuk */
   .navbar {
     padding: 10px 12px;
     border-radius: 18px;
@@ -294,8 +296,9 @@ input[readonly] { background: rgba(235, 230, 220, 0.6); color: var(--muted); }
   }
   #categories .nav-link { white-space: nowrap; }
 
-  /* Tombol keranjang jadi floating bar di bawah layar (mudah dijangkau jempol) */
-  .cart-btn {
+  .desktop-only { display: none !important; }
+  .mobile-only {
+    display: flex !important;
     position: fixed;
     left: 14px;
     right: 14px;
@@ -309,16 +312,14 @@ input[readonly] { background: rgba(235, 230, 220, 0.6); color: var(--muted); }
     border: 1px solid rgba(255, 255, 255, 0.2);
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
   }
-  .cart-btn .bag b { background: var(--accent); color: #fff; }
+  .mobile-only .bag b { background: var(--accent); color: #fff; }
 
-  /* Hero & kolom pencarian lebar penuh */
   .hero { padding: 18px 16px 66px; border-radius: 20px; }
   .hero .row-between { flex-direction: column; align-items: stretch; gap: 8px; }
   .hero h1 { font-size: 22px; }
   .hero .flex { width: 100%; justify-content: space-between; }
   #search { flex: 1; width: auto; padding: 10px 14px; }
 
-  /* Grid 2 kolom rapi di layar HP */
   .grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;
@@ -331,7 +332,6 @@ input[readonly] { background: rgba(235, 230, 220, 0.6); color: var(--muted); }
   .card p { font-size: 13px; margin-bottom: 8px; }
   .pick-tag { padding: 7px; font-size: 12px; border-radius: 12px; }
 
-  /* Panel pesanan tampil sebagai iOS bottom sheet */
   .order-panel.open {
     position: fixed;
     left: 0;
@@ -346,7 +346,6 @@ input[readonly] { background: rgba(235, 230, 220, 0.6); color: var(--muted); }
     z-index: 25;
   }
 
-  /* Area sentuh tombol lebih nyaman & modal lega */
   .opt, .btn-main { padding: 12px; }
   .qty button { width: 32px; height: 32px; font-size: 16px; }
   .modal { padding: 10px; }
@@ -357,7 +356,7 @@ input[readonly] { background: rgba(235, 230, 220, 0.6); color: var(--muted); }
 /* Mode Cetak Struk */
 @media print {
   body { background: #fff; height: auto; overflow: visible; }
-  .app, .modal, .no-print { display: none !important; }
+  .app, .modal, .no-print, .mobile-only { display: none !important; }
   #m-receipt.show { display: block !important; position: static; background: none; padding: 0; }
   .receipt-box { max-width: 100%; background: #fff; border: none; box-shadow: none; padding: 0; border-radius: 0; }
 }

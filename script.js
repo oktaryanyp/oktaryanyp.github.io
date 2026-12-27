@@ -203,6 +203,14 @@ function renderCart() {
   $("nav-total").textContent = rp(total);
   $("nav-count").textContent = cart.reduce((s, i) => s + i.qty, 0);
   $("change").textContent = paid === 0 ? "Rp 0" : (change >= 0 ? rp(change) : "Kurang " + rp(-change));
+  
+  const totalText = rp(total);
+  const countNum = cart.reduce((s, i) => s + i.qty, 0);
+
+  $("nav-total").textContent = totalText;
+  $("nav-count").textContent = countNum;
+  if ($("nav-total-m")) $("nav-total-m").textContent = totalText;
+  if ($("nav-count-m")) $("nav-count-m").textContent = countNum;
 }
 
 function setOpt(btn, kind) {
