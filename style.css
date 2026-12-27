@@ -1,0 +1,48 @@
+:root { --p: #6f4e37; --bg: #f6f4f1; --b: #e5e0db; }
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+body { background: var(--bg); color: #2c2420; }
+
+.app { display: grid; grid-template-columns: 1fr 340px; height: 100vh; }
+.main { padding: 20px; overflow-y: auto; }
+.cart { background: #fff; border-left: 1px solid var(--b); padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+
+.flex { display: flex; gap: 8px; align-items: center; }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+h1 { font-size: 22px; color: var(--p); }
+small { color: #777; }
+
+input, select { padding: 7px 10px; border: 1px solid var(--b); border-radius: 6px; outline: none; }
+button { cursor: pointer; border-radius: 6px; border: 1px solid var(--b); background: #fff; font-size: 13px; }
+
+.btn-main { width: 100%; padding: 10px; background: var(--p); color: #fff; border: none; font-weight: bold; }
+.btn-out { padding: 8px 12px; border-color: var(--p); color: var(--p); font-weight: 600; }
+.btn-del { border: none; color: #d9534f; background: none; font-weight: bold; }
+.opt { flex: 1; padding: 7px; }
+.active, .btn-out:hover { background: var(--p); color: #fff; border-color: var(--p); }
+
+.cats { margin: 16px 0; flex-wrap: wrap; }
+.cats button { padding: 6px 14px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 12px; }
+.card { position: relative; background: #fff; border: 1px solid var(--b); border-radius: 10px; padding: 12px; text-align: center; }
+.card .del-menu { position: absolute; top: 6px; right: 8px; border: none; color: #bbb; font-size: 15px; }
+.card .del-menu:hover { color: #d9534f; }
+.card .icon { font-size: 36px; background: var(--bg); border-radius: 8px; padding: 10px 0; margin-bottom: 8px; }
+.card p { color: var(--p); font-weight: bold; margin: 4px 0 10px; }
+
+.cart-list { flex: 1; overflow-y: auto; border-block: 1px solid var(--b); padding: 8px 0; }
+.cart-row { padding: 8px 0; border-bottom: 1px dashed var(--b); font-size: 13px; }
+.qty button { width: 22px; height: 22px; background: var(--bg); }
+.empty { text-align: center; color: #999; margin-top: 30px; font-size: 13px; }
+
+.summary { font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+.summary input { width: 115px; padding: 4px 8px; text-align: right; }
+.total { font-weight: bold; font-size: 15px; color: var(--p); }
+
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); place-items: center; padding: 16px; }
+.modal.show { display: grid; }
+.modal-box { background: #fff; width: 100%; max-width: 360px; border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.modal-box.lg { max-width: 480px; }
+.box-info { background: var(--bg); padding: 8px 12px; border-radius: 6px; font-size: 13px; }
+.h-list { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.h-item { border: 1px solid var(--b); border-radius: 8px; padding: 10px; font-size: 13px; }
