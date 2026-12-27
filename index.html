@@ -3,32 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>POS Kafe Senja</title>
+  <title>Kafe Senja - POS</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="app">
-    <main class="main">
-      <header class="row-between">
-        <div>
-          <h1>☕ Kafe Senja</h1>
-          <small id="tanggal"></small>
-        </div>
+    <!-- Area Utama -->
+    <div class="main">
+      <nav class="navbar">
+        <div class="brand"><span>::</span> kafe senja</div>
+        <div class="flex" id="categories"></div>
         <div class="flex">
-          <input id="search" placeholder="Cari menu...">
-          <button class="btn-out" onclick="toggleModal('m-menu', 1)">+ Menu</button>
-          <button class="btn-out" onclick="openHistory()">Riwayat</button>
+          <button class="nav-link" onclick="openEditMenu()">Edit Menu</button>
+          <button class="nav-link" onclick="openHistory()">Riwayat</button>
+          <button class="cart-btn" onclick="togglePanel()">
+            <span id="nav-total">Rp 0</span>
+            <span class="bag">🛍️<b id="nav-count">0</b></span>
+          </button>
         </div>
-      </header>
+      </nav>
 
-      <div id="categories" class="flex cats"></div>
-      <div id="menu-grid" class="grid"></div>
-    </main>
+      <section class="hero">
+        <div class="row-between">
+          <span class="crumb">Home / <b id="crumb-cat">Semua</b></span>
+          <h1>Menu Kafe</h1>
+          <div class="flex">
+            <small id="count-info">0 menu</small>
+            <input id="search" placeholder="Cari menu...">
+          </div>
+        </div>
+      </section>
 
-    <aside class="cart">
+      <main class="grid" id="menu-grid"></main>
+    </div>
+
+    <!-- Panel Pesanan Kanan -->
+    <aside id="order-panel" class="order-panel">
       <div class="row-between">
-        <h2>Pesanan</h2>
-        <button class="btn-del" onclick="clearCart()">Hapus</button>
+        <h3>Pesanan</h3>
+        <div class="flex">
+          <button class="btn-del" onclick="clearCart()">Hapus</button>
+          <button class="btn-close" onclick="togglePanel(false)">✕</button>
+        </div>
       </div>
 
       <div class="flex">
@@ -62,19 +78,28 @@
     </aside>
   </div>
 
-  <!-- Modal Tambah Menu -->
-  <div id="m-menu" class="modal">
-    <form class="modal-box" onsubmit="addMenu(event)">
+<!-- Modal Edit Menu (Tambah, Ubah & Hapus Menu) -->
+  <div id="m-edit" class="modal">
+    <div class="modal-box lg">
       <div class="row-between">
-        <h3>Tambah Menu</h3>
-        <button type="button" class="btn-del" onclick="toggleModal('m-menu', 0)">✕</button>
+        <h3>Edit Menu</h3>
+        <button class="btn-close" onclick="resetForm();toggleModal('m-edit', 0)">✕</button>
       </div>
-      <input id="f-name" placeholder="Nama menu (cth: Es Teh)" required>
-      <select id="f-cat"><option>Minuman</option><option>Makanan</option></select>
-      <input id="f-price" type="number" min="1000" placeholder="Harga (Rp)" required>
-      <input id="f-icon" value="🍽️" maxlength="4" placeholder="Emoji">
-      <button class="btn-main">Simpan Menu</button>
-    </form>
+
+      <form id="f-menu" class="edit-form" onsubmit="saveMenu(event)">
+        <input id="f-name" placeholder="Nama menu" required>
+        <select id="f-cat"><option>Minuman</option><option>Makanan</option></select>
+        <input id="f-price" type="number" min="1000" placeholder="Harga (Rp)" required>
+        <input id="f-icon" value="🍽️" maxlength="4" placeholder="Emoji">
+        <div class="edit-actions">
+          <button id="f-submit" class="btn-main">+ Tambah Menu</button>
+          <button type="button" id="f-cancel" class="btn-cancel" onclick="resetForm()">Batal</button>
+        </div>
+      </form>
+
+      <div class="divider">Daftar Menu Saat Ini</div>
+      <div id="edit-list" class="h-list"></div>
+    </div>
   </div>
 
   <!-- Modal Riwayat -->
@@ -82,7 +107,7 @@
     <div class="modal-box lg">
       <div class="row-between">
         <h3>Riwayat Pesanan</h3>
-        <button class="btn-del" onclick="toggleModal('m-history', 0)">✕</button>
+        <button class="btn-close" onclick="toggleModal('m-history', 0)">✕</button>
       </div>
       <div class="row-between box-info">
         <span>Transaksi: <b id="h-trx">0</b></span>

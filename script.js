@@ -28,59 +28,114 @@ const calcTotal = () => {
   return { sub, discPct, disc, total, paid, change: paid - total };
 };
 
-$("tanggal").textContent = new Date().toLocaleDateString("id-ID", {
-  weekday: "long", day: "numeric", month: "long", year: "numeric"
-});
+const togglePanel = (force) => $("order-panel").classList.toggle("open", force);
+const toggleModal = (id, show) => $(id).classList.toggle("show", !!show);
 
 // --- MENU ---
 function renderCats() {
   $("categories").innerHTML = ["Semua", "Minuman", "Makanan"].map(c =>
-    `<button class="${c === activeCat ? 'active' : ''}" onclick="activeCat='${c}';renderCats();renderMenu()">${c}</button>`
+    `<button class="nav-link ${c === activeCat ? 'active' : ''}" onclick="activeCat='${c}';renderCats();renderMenu()">${c}</button>`
   ).join("");
+  $("crumb-cat").textContent = activeCat;
 }
 
 function renderMenu() {
   const q = $("search").value.toLowerCase();
   const list = menu.filter(m => (activeCat === "Semua" || m.cat === activeCat) && m.name.toLowerCase().includes(q));
-  $("menu-grid").innerHTML = list.map(m => `
-    <div class="card">
-      <button class="del-menu" title="Hapus menu" onclick="deleteMenu(${m.id})">×</button>
-      <div class="icon">${m.icon}</div>
-      <h4>${m.name}</h4>
-      <p>${rp(m.price)}</p>
-      <button class="btn-main" onclick="addCart(${m.id})">+ Tambah</button>
-    </div>
-  `).join("") || `<p class="empty">Menu tidak ditemukan</p>`;
+  $("count-info").textContent = `${list.length} menu`;
+
+  $("menu-grid").innerHTML = list.map((m, idx) => {
+    const inCart = cart.find(c => c.id === m.id);
+    return `
+      <div class="card ${inCart ? 'selected' : ''}" onclick="addCart(${m.id})">
+        ${inCart ? `<span class="qty-badge">${inCart.qty}x</span>` : ""}
+        <div class="pill c${idx % 3}">${m.icon}</div>
+        <h4>${m.name}</h4>
+        <p>${rp(m.price)}</p>
+        <span class="pick-tag">${inCart ? '+ Tambah Lagi' : '+ Pilih Menu'}</span>
+      </div>
+    `;
+  }).join("") || `<p class="empty">Menu tidak ditemukan</p>`;
 }
 
-function addMenu(e) {
+// --- FITUR EDIT MENU (TAMBAH & HAPUS) ---
+let editId = null;
+
+function openEditMenu() {
+  $("edit-list").innerHTML = menu.length ? menu.map(m => `
+    <div class="h-item row-between">
+      <div><b>${m.icon} ${m.name}</b><br><small>${m.cat} • ${rp(m.price)}</small></div>
+      <div class="flex">
+        <button class="btn-edit" onclick="startEdit(${m.id})">Edit</button>
+        <button class="btn-del" onclick="deleteMenu(${m.id})">Hapus</button>
+      </div>
+    </div>
+  `).join("") : `<p class="empty">Belum ada menu.</p>`;
+  toggleModal("m-edit", 1);
+}
+
+function startEdit(id) {
+  const m = menu.find(x => x.id === id);
+  if (!m) return;
+  editId = id;
+  $("f-name").value = m.name;
+  $("f-cat").value = m.cat;
+  $("f-price").value = m.price;
+  $("f-icon").value = m.icon;
+  $("f-submit").textContent = "Simpan Perubahan";
+  $("f-cancel").style.display = "block";
+}
+
+function resetForm() {
+  editId = null;
+  $("f-menu").reset();
+  $("f-submit").textContent = "+ Tambah Menu";
+  $("f-cancel").style.display = "none";
+}
+
+function saveMenu(e) {
   e.preventDefault();
-  menu.push({
-    id: Date.now(),
+  const data = {
     name: $("f-name").value.trim(),
     cat: $("f-cat").value,
     price: +$("f-price").value,
     icon: $("f-icon").value.trim() || "🍽️"
-  });
+  };
+
+  if (editId) {
+    const m = menu.find(x => x.id === editId);
+    if (m) Object.assign(m, data);
+    const c = cart.find(x => x.id === editId);
+    if (c) Object.assign(c, data);
+  } else {
+    menu.push({ id: Date.now(), ...data });
+  }
+
   save();
-  e.target.reset();
-  toggleModal("m-menu", 0);
+  resetForm();
   renderMenu();
+  renderCart();
+  openEditMenu();
 }
 
 function deleteMenu(id) {
   if (!confirm("Hapus menu ini?")) return;
+  if (editId === id) resetForm();
   menu = menu.filter(m => m.id !== id);
   cart = cart.filter(c => c.id !== id);
+  if (!cart.length) togglePanel(false);
   save();
   renderMenu();
   renderCart();
+  openEditMenu();
 }
 
 // --- KERANJANG ---
 function addCart(id) {
   const item = cart.find(c => c.id === id);
   item ? item.qty++ : cart.push({ ...menu.find(m => m.id === id), qty: 1 });
+  togglePanel(true);
+  renderMenu();
   renderCart();
 }
 
@@ -89,6 +144,8 @@ function qty(id, d) {
   if (!item) return;
   item.qty += d;
   if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+  if (!cart.length) togglePanel(false);
+  renderMenu();
   renderCart();
 }
 
@@ -96,6 +153,8 @@ function clearCart() {
   cart = [];
   $("in-disc").value = 0;
   $("in-pay").value = "";
+  togglePanel(false);
+  renderMenu();
   renderCart();
 }
 
@@ -114,6 +173,8 @@ function renderCart() {
   const { sub, total, paid, change } = calcTotal();
   $("subtotal").textContent = rp(sub);
   $("total").textContent = rp(total);
+  $("nav-total").textContent = rp(total);
+  $("nav-count").textContent = cart.reduce((s, i) => s + i.qty, 0);
   $("change").textContent = paid === 0 ? "Rp 0" : (change >= 0 ? rp(change) : "Kurang " + rp(-change));
 }
 
@@ -167,8 +228,6 @@ function clearHistory() {
   save();
   openHistory();
 }
-
-const toggleModal = (id, show) => $(id).classList.toggle("show", !!show);
 
 $("search").addEventListener("input", renderMenu);
 renderCats(); renderMenu(); renderCart();
