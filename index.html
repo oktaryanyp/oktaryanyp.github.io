@@ -52,6 +52,8 @@
         <button class="opt" onclick="setOpt(this, 'type')">Take Away</button>
       </div>
 
+      <input id="in-customer" placeholder="Nama pelanggan / No. Meja (opsional)">
+
       <div id="cart-items" class="cart-list"></div>
 
       <div class="summary">
@@ -78,8 +80,8 @@
     </aside>
   </div>
 
-<!-- Modal Edit Menu (Tambah, Ubah & Hapus Menu) -->
-  <div id="m-edit" class="modal">
+  <!-- Modal Edit Menu -->
+  <div id="m-edit" class="modal" onclick="backdropClose(event, 'm-edit')">
     <div class="modal-box lg">
       <div class="row-between">
         <h3>Edit Menu</h3>
@@ -97,13 +99,16 @@
         </div>
       </form>
 
-      <div class="divider">Daftar Menu Saat Ini</div>
+      <div class="row-between divider">
+        <span>Daftar Menu Saat Ini</span>
+        <button class="btn-edit" onclick="resetDefaultMenu()">↻ Reset Menu Default</button>
+      </div>
       <div id="edit-list" class="h-list"></div>
     </div>
   </div>
 
   <!-- Modal Riwayat -->
-  <div id="m-history" class="modal">
+  <div id="m-history" class="modal" onclick="backdropClose(event, 'm-history')">
     <div class="modal-box lg">
       <div class="row-between">
         <h3>Riwayat Pesanan</h3>
@@ -114,7 +119,21 @@
         <span>Pendapatan: <b id="h-inc">Rp 0</b></span>
       </div>
       <div id="h-list" class="h-list"></div>
-      <button class="btn-del" onclick="clearHistory()">Kosongkan Riwayat</button>
+      <div class="row-between">
+        <button class="btn-del" onclick="clearHistory()">Kosongkan Riwayat</button>
+        <button class="btn-export" onclick="exportCSV()">📥 Ekspor CSV</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Struk Pembayaran -->
+  <div id="m-receipt" class="modal" onclick="backdropClose(event, 'm-receipt')">
+    <div class="modal-box receipt-box">
+      <div id="receipt-body"></div>
+      <div class="flex no-print">
+        <button class="btn-main" onclick="window.print()">🖨️ Cetak Struk</button>
+        <button class="btn-cancel show-btn" onclick="toggleModal('m-receipt', 0)">Tutup</button>
+      </div>
     </div>
   </div>
 

@@ -10,9 +10,9 @@ const defaultMenu = [
   { id: 6, name: "Ayam Katsu", cat: "Makanan", price: 32000, icon: "🍛" }
 ];
 
-let menu = JSON.parse(localStorage.getItem("kafe_menu")) || defaultMenu;
+let menu = JSON.parse(localStorage.getItem("kafe_menu")) || [...defaultMenu];
 let history = JSON.parse(localStorage.getItem("kafe_history")) || [];
-let cart = [], activeCat = "Semua", orderType = "Dine In", payMethod = "Tunai";
+let cart = [], activeCat = "Semua", orderType = "Dine In", payMethod = "Tunai", editId = null;
 
 const save = () => {
   localStorage.setItem("kafe_menu", JSON.stringify(menu));
@@ -24,12 +24,18 @@ const calcTotal = () => {
   const discPct = Math.min(100, Math.max(0, +$("in-disc").value || 0));
   const disc = Math.round(sub * discPct / 100);
   const total = sub - disc;
-  const paid = +$("in-pay").value || 0;
+  const paid = payMethod === "Tunai" ? (+$("in-pay").value || 0) : total;
   return { sub, discPct, disc, total, paid, change: paid - total };
 };
 
 const togglePanel = (force) => $("order-panel").classList.toggle("open", force);
 const toggleModal = (id, show) => $(id).classList.toggle("show", !!show);
+const backdropClose = (e, id) => {
+  if (e.target.id === id) {
+    if (id === "m-edit") resetForm();
+    toggleModal(id, 0);
+  }
+};
 
 // --- MENU ---
 function renderCats() {
@@ -58,9 +64,7 @@ function renderMenu() {
   }).join("") || `<p class="empty">Menu tidak ditemukan</p>`;
 }
 
-// --- FITUR EDIT MENU (TAMBAH & HAPUS) ---
-let editId = null;
-
+// --- EDIT MENU (TAMBAH, UBAH, HAPUS, RESET DEFAULT) ---
 function openEditMenu() {
   $("edit-list").innerHTML = menu.length ? menu.map(m => `
     <div class="h-item row-between">
@@ -130,6 +134,18 @@ function deleteMenu(id) {
   openEditMenu();
 }
 
+function resetDefaultMenu() {
+  if (!confirm("Kembalikan ke 6 menu bawaan? Perubahan menu saat ini akan diganti.")) return;
+  menu = defaultMenu.map(item => ({ ...item }));
+  cart = [];
+  resetForm();
+  togglePanel(false);
+  save();
+  renderMenu();
+  renderCart();
+  openEditMenu();
+}
+
 // --- KERANJANG ---
 function addCart(id) {
   const item = cart.find(c => c.id === id);
@@ -153,6 +169,7 @@ function clearCart() {
   cart = [];
   $("in-disc").value = 0;
   $("in-pay").value = "";
+  $("in-customer").value = "";
   togglePanel(false);
   renderMenu();
   renderCart();
@@ -171,6 +188,15 @@ function renderCart() {
   `).join("") : `<p class="empty">Belum ada pesanan</p>`;
 
   const { sub, total, paid, change } = calcTotal();
+  const payInput = $("in-pay");
+
+  if (payMethod !== "Tunai") {
+    payInput.value = total || "";
+    payInput.readOnly = true;
+  } else {
+    payInput.readOnly = false;
+  }
+
   $("subtotal").textContent = rp(sub);
   $("total").textContent = rp(total);
   $("nav-total").textContent = rp(total);
@@ -181,32 +207,56 @@ function renderCart() {
 function setOpt(btn, kind) {
   btn.parentElement.querySelectorAll(".opt").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
-  kind === "type" ? orderType = btn.textContent : payMethod = btn.textContent;
+  if (kind === "type") {
+    orderType = btn.textContent;
+  } else {
+    payMethod = btn.textContent;
+    if (payMethod === "Tunai") $("in-pay").value = "";
+    renderCart();
+  }
 }
 
-// --- CHECKOUT & RIWAYAT ---
+// --- CHECKOUT, STRUK & RIWAYAT ---
 function checkout() {
   if (!cart.length) return alert("Keranjang masih kosong!");
-  const { discPct, disc, total, paid, change } = calcTotal();
+  const { sub, discPct, disc, total, paid, change } = calcTotal();
   if (paid < total) return alert("Uang pembayaran kurang!");
 
+  const customer = $("in-customer").value.trim() || "Pelanggan Umum";
   const trx = {
     id: "TRX-" + String(history.length + 1).padStart(3, "0"),
     time: new Date().toLocaleString("id-ID"),
+    customer,
     type: orderType,
     pay: payMethod,
-    items: cart.map(i => `${i.name} (${i.qty}x)`),
-    discPct, disc, total, paid, change
+    items: cart.map(i => ({ name: i.name, qty: i.qty, sub: i.price * i.qty })),
+    sub, discPct, disc, total, paid, change
   };
 
   history.unshift(trx);
   save();
-  alert(
-    `=== STRUK KAFE SENJA ===\n${trx.id} | ${trx.type} | ${trx.pay}\n\n` +
-    `- ${trx.items.join("\n- ")}\n\n` +
-    `Diskon (${discPct}%): -${rp(disc)}\nTotal: ${rp(total)}\nBayar: ${rp(paid)}\nKembali: ${rp(change)}`
-  );
+
+  $("receipt-body").innerHTML = `
+    <div class="r-head">
+      <h3>☕ Kafe Senja</h3>
+      <small>${trx.id} • ${trx.time}</small><br>
+      <small>${trx.customer} • ${trx.type} • ${trx.pay}</small>
+    </div>
+    <div class="r-items">
+      ${trx.items.map(i => `<div class="row-between"><span>${i.name} (${i.qty}x)</span><span>${rp(i.sub)}</span></div>`).join("")}
+    </div>
+    <div class="r-foot">
+      <div class="row-between"><span>Subtotal</span><span>${rp(trx.sub)}</span></div>
+      <div class="row-between"><span>Diskon (${trx.discPct}%)</span><span>-${rp(trx.disc)}</span></div>
+      <div class="row-between total"><span>Total Bayar</span><span>${rp(trx.total)}</span></div>
+      <div class="row-between"><span>Bayar</span><span>${rp(trx.paid)}</span></div>
+      <div class="row-between"><span>Kembali</span><b>${rp(trx.change)}</b></div>
+    </div>
+    <p class="r-thanks">Terima kasih atas kunjungan Anda!</p>
+  `;
+
   clearCart();
+  toggleModal("m-receipt", 1);
 }
 
 function openHistory() {
@@ -214,12 +264,38 @@ function openHistory() {
   $("h-inc").textContent = rp(history.reduce((s, h) => s + h.total, 0));
   $("h-list").innerHTML = history.length ? history.map(h => `
     <div class="h-item">
-      <div class="row-between"><b>${h.id}</b><b>${rp(h.total)}</b></div>
+      <div class="row-between"><b>${h.id} • ${h.customer || "Umum"}</b><b>${rp(h.total)}</b></div>
       <small>${h.time} • ${h.type} • ${h.pay} • Diskon ${h.discPct || 0}%</small>
-      <div>${h.items.join(", ")}</div>
+      <div>${h.items.map(i => typeof i === "string" ? i : `${i.name} (${i.qty}x)`).join(", ")}</div>
     </div>
   `).join("") : `<p class="empty">Belum ada riwayat.</p>`;
   toggleModal("m-history", 1);
+}
+
+function exportCSV() {
+  if (!history.length) return alert("Belum ada riwayat untuk diekspor!");
+  const header = ["No Transaksi", "Waktu", "Pelanggan/Meja", "Tipe", "Pembayaran", "Items", "Subtotal", "Diskon (%)", "Potongan", "Total", "Bayar", "Kembali"];
+  const rows = history.map(h => [
+    h.id,
+    `"${h.time}"`,
+    `"${(h.customer || "Pelanggan Umum").replace(/"/g, '""')}"`,
+    h.type,
+    h.pay,
+    `"${h.items.map(i => typeof i === "string" ? i : `${i.name} (${i.qty}x)`).join(", ")}"`,
+    h.sub ?? h.total,
+    h.discPct || 0,
+    h.disc || 0,
+    h.total,
+    h.paid ?? h.total,
+    h.change || 0
+  ].join(","));
+
+  const csv = [header.join(","), ...rows].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `laporan-kafe-senja-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
 }
 
 function clearHistory() {
