@@ -6,8 +6,8 @@ const defaultMenu = [
   { id: 2, name: "Americano", cat: "Minuman", price: 18000, icon: "☕" },
   { id: 3, name: "Matcha Latte", cat: "Minuman", price: 25000, icon: "🍵" },
   { id: 4, name: "Croissant", cat: "Makanan", price: 20000, icon: "🥐" },
-  { id: 5, name: "Kentang Goreng", cat: "Makanan", price: 18000, icon: "🍟" },
-  { id: 6, name: "Ayam Katsu", cat: "Makanan", price: 32000, icon: "🍛" }
+  { id: 5, name: "Ayam Katsu", cat: "Makanan", price: 32000, icon: "🍛" },
+  { id: 6, name: "Kentang Goreng", cat: "Lainnya", price: 18000, icon: "🍟" }
 ];
 
 let menu = JSON.parse(localStorage.getItem("kafe_menu")) || [...defaultMenu];
@@ -30,6 +30,10 @@ const calcTotal = () => {
 
 const togglePanel = (force) => $("order-panel").classList.toggle("open", force);
 const toggleModal = (id, show) => $(id).classList.toggle("show", !!show);
+const closeAllModals = () => {
+  resetForm();
+  ["m-edit", "m-history", "m-receipt"].forEach(id => toggleModal(id, 0));
+};
 const backdropClose = (e, id) => {
   if (e.target.id === id) {
     if (id === "m-edit") resetForm();
@@ -37,25 +41,23 @@ const backdropClose = (e, id) => {
   }
 };
 
-// --- MENU ---
+// --- KATEGORI & MENU ---
 function renderCats() {
-  $("categories").innerHTML = ["Semua", "Minuman", "Makanan"].map(c =>
-    `<button class="nav-link ${c === activeCat ? 'active' : ''}" onclick="activeCat='${c}';renderCats();renderMenu()">${c}</button>`
+  $("categories").innerHTML = ["Semua", "Makanan", "Minuman", "Lainnya"].map(c =>
+    `<button class="cat-tab ${c === activeCat ? 'active' : ''}" onclick="activeCat='${c}';renderCats();renderMenu()">${c}</button>`
   ).join("");
-  $("crumb-cat").textContent = activeCat;
 }
 
 function renderMenu() {
   const q = $("search").value.toLowerCase();
   const list = menu.filter(m => (activeCat === "Semua" || m.cat === activeCat) && m.name.toLowerCase().includes(q));
-  $("count-info").textContent = `${list.length} menu`;
 
-  $("menu-grid").innerHTML = list.map((m, idx) => {
+  $("menu-grid").innerHTML = list.map(m => {
     const inCart = cart.find(c => c.id === m.id);
     return `
       <div class="card ${inCart ? 'selected' : ''}" onclick="addCart(${m.id})">
         ${inCart ? `<span class="qty-badge">${inCart.qty}x</span>` : ""}
-        <div class="pill c${idx % 3}">${m.icon}</div>
+        <div class="pill">${m.icon}</div>
         <h4>${m.name}</h4>
         <p>${rp(m.price)}</p>
         <span class="pick-tag">${inCart ? '+ Tambah Lagi' : '+ Pilih Menu'}</span>
@@ -64,7 +66,7 @@ function renderMenu() {
   }).join("") || `<p class="empty">Menu tidak ditemukan</p>`;
 }
 
-// --- EDIT MENU (TAMBAH, UBAH, HAPUS, RESET DEFAULT) ---
+// --- EDIT MENU (TAMBAH, UBAH, HAPUS, RESET) ---
 function openEditMenu() {
   $("edit-list").innerHTML = menu.length ? menu.map(m => `
     <div class="h-item row-between">
@@ -150,7 +152,6 @@ function resetDefaultMenu() {
 function addCart(id) {
   const item = cart.find(c => c.id === id);
   item ? item.qty++ : cart.push({ ...menu.find(m => m.id === id), qty: 1 });
-  // Di layar HP tidak langsung menutupi menu; buka lewat tombol keranjang di bawah
   if (window.innerWidth > 768) togglePanel(true);
   renderMenu();
   renderCart();
@@ -198,19 +199,16 @@ function renderCart() {
     payInput.readOnly = false;
   }
 
-  $("subtotal").textContent = rp(sub);
-  $("total").textContent = rp(total);
-  $("nav-total").textContent = rp(total);
-  $("nav-count").textContent = cart.reduce((s, i) => s + i.qty, 0);
-  $("change").textContent = paid === 0 ? "Rp 0" : (change >= 0 ? rp(change) : "Kurang " + rp(-change));
-  
   const totalText = rp(total);
   const countNum = cart.reduce((s, i) => s + i.qty, 0);
 
+  $("subtotal").textContent = rp(sub);
+  $("total").textContent = totalText;
   $("nav-total").textContent = totalText;
   $("nav-count").textContent = countNum;
   if ($("nav-total-m")) $("nav-total-m").textContent = totalText;
   if ($("nav-count-m")) $("nav-count-m").textContent = countNum;
+  $("change").textContent = paid === 0 ? "Rp 0" : (change >= 0 ? rp(change) : "Kurang " + rp(-change));
 }
 
 function setOpt(btn, kind) {
@@ -247,7 +245,7 @@ function checkout() {
 
   $("receipt-body").innerHTML = `
     <div class="r-head">
-      <h3>☕ Kafe Senja</h3>
+      <h3>OKTAGON</h3>
       <small>${trx.id} • ${trx.time}</small><br>
       <small>${trx.customer} • ${trx.type} • ${trx.pay}</small>
     </div>
@@ -303,7 +301,7 @@ function exportCSV() {
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `laporan-kafe-senja-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `laporan-oktagon-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
 }
 

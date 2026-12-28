@@ -3,37 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kafe Senja - POS</title>
+  <title>OKTAGON — Point of Sale</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="app">
     <!-- Area Utama -->
     <div class="main">
+      <!-- Navbar Baru: Logo OKTAGON + Tab (Menu, Edit, Riwayat Transaksi) + Pesanan -->
       <nav class="navbar">
-        <div class="brand"><span>::</span> kafe senja</div>
-        <div class="flex" id="categories"></div>
-        <div class="flex">
-          <button class="nav-link" onclick="openEditMenu()">Edit Menu</button>
-          <button class="nav-link" onclick="openHistory()">Riwayat</button>
-          <button class="cart-btn" onclick="togglePanel()">
-            <span id="nav-total">Rp 0</span>
-            <span class="bag">🛍️<b id="nav-count">0</b></span>
-          </button>
+        <div class="brand">OKTAGON</div>
+
+        <div class="nav-tabs">
+          <button class="nav-tab active" onclick="closeAllModals()">Menu</button>
+          <button class="nav-tab" onclick="openEditMenu()">Edit</button>
+          <button class="nav-tab" onclick="openHistory()">Riwayat Transaksi</button>
         </div>
+
+        <button class="cart-btn desktop-only" onclick="togglePanel()">
+          <span class="cart-label">Pesanan</span>
+          <span id="nav-total">Rp 0</span>
+          <b id="nav-count" class="badge">0</b>
+        </button>
       </nav>
 
-      <section class="hero">
-        <div class="row-between">
-          <span class="crumb">Home / <b id="crumb-cat">Semua</b></span>
-          <h1>Menu Kafe</h1>
-          <div class="flex">
-            <small id="count-info">0 menu</small>
-            <input id="search" placeholder="Cari menu...">
-          </div>
-        </div>
+      <!-- Bar Kategori (Makanan, Minuman, Lainnya) & Pencarian -->
+      <section class="filter-bar">
+        <div class="cat-bar" id="categories"></div>
+        <input id="search" placeholder="Cari menu...">
       </section>
 
+      <!-- Grid Kartu Menu -->
       <main class="grid" id="menu-grid"></main>
     </div>
 
@@ -80,6 +80,12 @@
     </aside>
   </div>
 
+  <!-- Floating Pesanan Khusus HP -->
+  <button class="cart-btn mobile-only" onclick="togglePanel()">
+    <span>Pesanan • <span id="nav-total-m">Rp 0</span></span>
+    <b id="nav-count-m" class="badge">0</b>
+  </button>
+
   <!-- Modal Edit Menu -->
   <div id="m-edit" class="modal" onclick="backdropClose(event, 'm-edit')">
     <div class="modal-box lg">
@@ -90,7 +96,11 @@
 
       <form id="f-menu" class="edit-form" onsubmit="saveMenu(event)">
         <input id="f-name" placeholder="Nama menu" required>
-        <select id="f-cat"><option>Minuman</option><option>Makanan</option></select>
+        <select id="f-cat">
+          <option>Makanan</option>
+          <option>Minuman</option>
+          <option>Lainnya</option>
+        </select>
         <input id="f-price" type="number" min="1000" placeholder="Harga (Rp)" required>
         <input id="f-icon" value="🍽️" maxlength="4" placeholder="Emoji">
         <div class="edit-actions">
@@ -107,11 +117,11 @@
     </div>
   </div>
 
-  <!-- Modal Riwayat -->
+  <!-- Modal Riwayat Transaksi -->
   <div id="m-history" class="modal" onclick="backdropClose(event, 'm-history')">
     <div class="modal-box lg">
       <div class="row-between">
-        <h3>Riwayat Pesanan</h3>
+        <h3>Riwayat Transaksi</h3>
         <button class="btn-close" onclick="toggleModal('m-history', 0)">✕</button>
       </div>
       <div class="row-between box-info">
@@ -121,7 +131,7 @@
       <div id="h-list" class="h-list"></div>
       <div class="row-between">
         <button class="btn-del" onclick="clearHistory()">Kosongkan Riwayat</button>
-        <button class="btn-export" onclick="exportCSV()">📥 Ekspor CSV</button>
+        <button class="btn-export" onclick="exportCSV()">Ekspor CSV</button>
       </div>
     </div>
   </div>
@@ -131,7 +141,7 @@
     <div class="modal-box receipt-box">
       <div id="receipt-body"></div>
       <div class="flex no-print">
-        <button class="btn-main" onclick="window.print()">🖨️ Cetak Struk</button>
+        <button class="btn-main" onclick="window.print()">Cetak Struk</button>
         <button class="btn-cancel show-btn" onclick="toggleModal('m-receipt', 0)">Tutup</button>
       </div>
     </div>
