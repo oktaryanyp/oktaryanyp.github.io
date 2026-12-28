@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>oktagon — Riwayat Transaksi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <div class="main">
+      <nav class="navbar glass">
+        <a href="index.html" class="brand">oktagon</a>
+        <div class="nav-tabs">
+          <a href="index.html" class="nav-tab">Menu</a>
+          <a href="edit.html" class="nav-tab">Edit</a>
+          <a href="riwayat.html" class="nav-tab active">Riwayat Transaksi</a>
+        </div>
+        <a href="index.html" class="cart-btn desk">
+          <span class="fade">Pesanan</span><span id="nav-total">Rp 0</span><b id="nav-count" class="badge">0</b>
+        </a>
+      </nav>
+
+      <div class="page-wrap">
+        <section class="panel-card glass">
+          <div class="row">
+            <h3>Riwayat Transaksi</h3>
+            <div class="flex"><button class="del" onclick="clearHistory()">Kosongkan</button><button class="btn-sm" onclick="exportCSV()">Ekspor CSV</button></div>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box"><span>Total Transaksi</span><b id="h-trx">0</b></div>
+            <div class="stat-box"><span>Total Pendapatan</span><b id="h-inc">Rp 0</b></div>
+          </div>
+          <div id="h-list" class="col"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="m-receipt" class="modal" onclick="backdropClose(event,'m-receipt')">
+    <div class="modal-box">
+      <div id="receipt-body"></div>
+      <div class="flex no-print">
+        <button class="btn-main" onclick="window.print()">Cetak Struk</button>
+        <button class="btn-sub" onclick="toggleModal('m-receipt',0)">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
