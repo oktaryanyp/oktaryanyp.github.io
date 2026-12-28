@@ -95,8 +95,9 @@ input[readonly] { background: #f4f4f5; color: var(--muted); }
 .edit-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .edit-actions { grid-column: 1 / -1; display: flex; gap: 8px; }
 .h-item { background: rgba(255,255,255,.85); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; font-size: 13px; }
-.h-foot { margin-top: 6px; align-items: flex-end; }
-.btn-rep { padding: 6px 12px; border-radius: 10px; background: #f4f4f5; border: 1px solid var(--line); font: 600 12px/1 inherit; transition: .2s; }
+.h-foot { margin-top: 8px; align-items: flex-end; flex-wrap: nowrap; }
+.h-foot span { flex: 1; min-width: 0;}
+.btn-rep { flex-shrink: 0; white-space: nowrap; padding: 6px 12px; border-radius: 10px; background: #f4f4f5; border: 1px solid var(--line); font: 600 12px/1 inherit; transition: .2s; }
 .btn-rep:hover { background: var(--dark); color: #fff; }
 
 /* Modal Struk */
