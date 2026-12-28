@@ -4,14 +4,15 @@
   --blur: blur(22px) saturate(160%);
 }
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif; }
+html, body { width: 100%; height: 100vh; height: 100dvh; overflow: hidden; }
 body {
-  color: var(--dark); height: 100vh; overflow: hidden;
+  color: var(--dark);
   background: radial-gradient(circle at 12% 15%, rgba(255,255,255,.95), transparent 45%),
               radial-gradient(circle at 88% 18%, rgba(212,212,216,.65), transparent 42%),
               radial-gradient(circle at 75% 88%, rgba(228,228,231,.8), transparent 48%), #ececef;
 }
-.app { display: flex; width: 100vw; height: 100vh; }
-.main { flex: 1; height: 100vh; overflow-y: auto; padding: 18px 28px 36px; }
+.app { display: flex; width: 100%; height: 100%; overflow: hidden; }
+.main { flex: 1; min-width: 0; height: 100%; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 18px 28px 36px; }
 .flex { display: flex; align-items: center; gap: 10px; }
 .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .col { display: flex; flex-direction: column; gap: 8px; }
@@ -46,12 +47,12 @@ button { cursor: pointer; border: none; background: none; font-size: 14px; color
 .cat-tab.active { background: var(--dark); color: #fff; border-color: var(--dark); }
 #search { width: 220px; }
 
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 16px; }
-.card { position: relative; border-radius: 24px; padding: 16px; text-align: center; cursor: pointer; user-select: none; transition: .18s; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 16px; width: 100%; }
+.card { position: relative; min-width: 0; border-radius: 24px; padding: 16px; text-align: center; cursor: pointer; user-select: none; transition: .18s; }
 .card:hover { transform: translateY(-3px); background: rgba(255,255,255,.85); }
 .card:active { transform: scale(.97); }
 .card.selected { border: 2px solid var(--dark); background: #fff; }
-.qty-badge { position: absolute; top: 12px; right: 12px; background: var(--dark); color: #fff; font: 700 12px/1 inherit; padding: 4px 9px; border-radius: 12px; }
+.qty-badge { position: absolute; top: 10px; right: 10px; background: var(--dark); color: #fff; font: 700 12px/1 inherit; padding: 4px 8px; border-radius: 10px; }
 .pill { width: 108px; height: 66px; margin: 10px auto 14px; border-radius: 20px; display: grid; place-items: center; font-size: 38px; background: linear-gradient(145deg, #f4f4f5, #e4e4e7); border: 1px solid #fff; }
 .card h4 { font-size: 15px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card p { font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 12px; }
@@ -109,25 +110,39 @@ input[readonly] { background: #f4f4f5; color: var(--muted); }
 
 /* UX Smartphone */
 @media (max-width: 768px) {
-  .main { padding: 12px 12px 110px; }
-  .navbar, .filter-bar { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; border-radius: 20px; }
+  .main { padding: calc(12px + env(safe-area-inset-top)) 12px calc(96px + env(safe-area-inset-bottom)); }
+  .navbar, .filter-bar { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; border-radius: 20px; margin-bottom: 12px; }
   .brand { text-align: center; font-size: 24px; padding: 2px 0; }
   .nav-tabs, #search { width: 100%; }
-  .nav-tab { flex: 1; text-align: center; padding: 8px 6px; font-size: 12px; }
-  .cat-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .nav-tab { flex: 1; text-align: center; padding: 8px 4px; font-size: 12px; }
+  .cat-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   .cat-tab { text-align: center; padding: 8px 4px; font-size: 12px; }
+
   .desk { display: none !important; }
-  .mob { display: flex !important; position: fixed; left: 14px; right: 14px; bottom: 14px; z-index: 12; justify-content: space-between; padding: 14px 18px; border-radius: 20px; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
-  .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .card { padding: 12px; border-radius: 20px; }
-  .pill { width: 84px; height: 52px; font-size: 28px; margin: 8px auto 10px; border-radius: 14px; }
-  .card h4 { font-size: 14px; } .card p { font-size: 13px; margin-bottom: 8px; }
-  .pick-tag { padding: 7px; font-size: 12px; border-radius: 12px; }
+  .mob {
+    display: flex !important; position: fixed; left: 12px; right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 12;
+    justify-content: space-between; padding: 14px 18px; border-radius: 20px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.25);
+  }
+
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .card { padding: 12px 10px; border-radius: 20px; }
+  .pill { width: 78px; height: 50px; font-size: 28px; margin: 6px auto 10px; border-radius: 14px; }
+  .card h4 { font-size: 13px; }
+  .card p { font-size: 12px; margin-bottom: 8px; }
+  .pick-tag { padding: 7px 6px; font-size: 12px; border-radius: 12px; }
 
   .backdrop { display: block; position: fixed; inset: 0; background: rgba(24,24,27,.32); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 24; opacity: 0; pointer-events: none; transition: opacity .3s; }
   .backdrop.show { opacity: 1; pointer-events: auto; }
-  .order-panel { position: fixed; left: 0; right: 0; bottom: 0; width: 100vw; height: 88vh; padding: 18px 16px 24px; border-radius: 28px 28px 0 0; z-index: 25; opacity: 1; pointer-events: none; transform: translateY(105%); transition: transform .35s cubic-bezier(.32,.72,0,1); }
-  .order-panel.open { width: 100vw; margin: 0; padding: 18px 16px 24px; pointer-events: auto; transform: translateY(0); }
+
+  .order-panel {
+    position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: 86dvh; max-height: 86vh;
+    padding: 18px 16px calc(22px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; z-index: 25;
+    opacity: 1; pointer-events: none; transform: translateY(105%);
+    transition: transform .35s cubic-bezier(.32,.72,0,1);
+  }
+  .order-panel.open { width: 100%; margin: 0; padding: 18px 16px calc(22px + env(safe-area-inset-bottom)); pointer-events: auto; transform: translateY(0); }
 
   .panel-card { padding: 16px; border-radius: 20px; }
   .edit-form { grid-template-columns: 1fr; }
