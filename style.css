@@ -149,6 +149,11 @@ input[readonly] { background: #f4f4f5; color: var(--muted); }
   .stat-box b { font-size: 17px; }
   .opt, .btn-main { padding: 12px; }
   .qty button { width: 32px; height: 32px; font-size: 16px; }
+
+  /* Mencegah auto-zoom di Safari iPhone saat mengetik */
+  input, select, .item-disc input, .summary input {
+    font-size: 16px;
+  }
 }
 
 @media print {
