@@ -3,108 +3,79 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OKTAGON — Point of Sale</title>
-  <!-- Tambahkan font bergaya chunky/organik -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <title>oktagon — POS</title>
   <link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="app">
-    <!-- Area Utama -->
     <div class="main">
-      <!-- Navbar Baru: Logo OKTAGON + Tab (Menu, Edit, Riwayat Transaksi) + Pesanan -->
-      <nav class="navbar">
+      <nav class="navbar glass">
         <div class="brand">oktagon</div>
-
         <div class="nav-tabs">
-          <button class="nav-tab active" onclick="closeAllModals()">Menu</button>
-          <button class="nav-tab" onclick="openEditMenu()">Edit</button>
+          <button class="nav-tab active" onclick="closeModals()">Menu</button>
+          <button class="nav-tab" onclick="openEdit()">Edit</button>
           <button class="nav-tab" onclick="openHistory()">Riwayat Transaksi</button>
         </div>
-
         <button class="cart-btn desktop-only" onclick="togglePanel()">
-          <span class="cart-label">Pesanan</span>
-          <span id="nav-total">Rp 0</span>
-          <b id="nav-count" class="badge">0</b>
+          <span class="cart-label">Pesanan</span><span id="nav-total">Rp 0</span><b id="nav-count" class="badge">0</b>
         </button>
       </nav>
 
-      <!-- Bar Kategori (Makanan, Minuman, Lainnya) & Pencarian -->
-      <section class="filter-bar">
+      <section class="filter-bar glass">
         <div class="cat-bar" id="categories"></div>
         <input id="search" placeholder="Cari menu...">
       </section>
 
-      <!-- Grid Kartu Menu -->
       <main class="grid" id="menu-grid"></main>
     </div>
 
-    <!-- Area luar untuk menutup pesanan di HP -->
-    <div id="panel-backdrop" class="panel-backdrop" onclick="togglePanel(false)"></div>
-
-    <!-- Panel Pesanan Kanan -->
-    <aside id="order-panel" class="order-panel">
-      <div class="row-between">
+    <div id="panel-backdrop" class="backdrop" onclick="togglePanel(false)"></div>
+    <aside id="order-panel" class="order-panel glass">
+      <div class="row">
         <h3>Pesanan</h3>
         <div class="flex">
           <button class="btn-del" onclick="clearCart()">Hapus</button>
-          <button class="btn-close" onclick="togglePanel(false)">✕</button>
+          <button class="btn-x" onclick="togglePanel(false)">✕</button>
         </div>
       </div>
 
       <div class="flex">
-        <button class="opt active" onclick="setOpt(this, 'type')">Dine In</button>
-        <button class="opt" onclick="setOpt(this, 'type')">Take Away</button>
+        <button class="opt active" onclick="setOpt(this,'type')">Dine In</button>
+        <button class="opt" onclick="setOpt(this,'type')">Take Away</button>
       </div>
 
       <input id="in-customer" placeholder="Nama pelanggan / No. Meja (opsional)">
-
       <div id="cart-items" class="cart-list"></div>
 
       <div class="summary">
-        <div class="row-between"><span>Subtotal</span><span id="subtotal">Rp 0</span></div>
-        <div class="row-between"><span>Total Diskon</span><span id="total-disc">-Rp 0</span></div>
-        <div class="row-between total"><span>Total Bayar</span><span id="total">Rp 0</span></div>
-        <div class="row-between">
-          <span>Uang Bayar (Rp)</span>
-          <input id="in-pay" type="number" min="0" placeholder="0" oninput="updateSummary()">
-        </div>
-        <div class="row-between"><span>Kembalian</span><b id="change">Rp 0</b></div>
+        <div class="row"><span>Subtotal</span><span id="subtotal">Rp 0</span></div>
+        <div class="row"><span>Total Diskon</span><span id="total-disc">-Rp 0</span></div>
+        <div class="row total"><span>Total Bayar</span><span id="total">Rp 0</span></div>
+        <div class="row"><span>Uang Bayar (Rp)</span><input id="in-pay" type="number" min="0" placeholder="0" oninput="updateSummary()"></div>
+        <div class="row"><span>Kembalian</span><b id="change">Rp 0</b></div>
       </div>
 
       <div class="flex">
-        <button class="opt active" onclick="setOpt(this, 'pay')">Tunai</button>
-        <button class="opt" onclick="setOpt(this, 'pay')">QRIS</button>
-        <button class="opt" onclick="setOpt(this, 'pay')">Debit</button>
+        <button class="opt active" onclick="setOpt(this,'pay')">Tunai</button>
+        <button class="opt" onclick="setOpt(this,'pay')">QRIS</button>
+        <button class="opt" onclick="setOpt(this,'pay')">Debit</button>
       </div>
-
       <button class="btn-main" onclick="checkout()">Bayar Sekarang</button>
     </aside>
   </div>
 
-  <!-- Floating Pesanan Khusus HP -->
   <button class="cart-btn mobile-only" onclick="togglePanel()">
-    <span>Pesanan • <span id="nav-total-m">Rp 0</span></span>
-    <b id="nav-count-m" class="badge">0</b>
+    <span>Pesanan • <span id="nav-total-m">Rp 0</span></span><b id="nav-count-m" class="badge">0</b>
   </button>
 
   <!-- Modal Edit Menu -->
-  <div id="m-edit" class="modal" onclick="backdropClose(event, 'm-edit')">
-    <div class="modal-box lg">
-      <div class="row-between">
-        <h3>Edit Menu</h3>
-        <button class="btn-close" onclick="resetForm();toggleModal('m-edit', 0)">✕</button>
-      </div>
-
+  <div id="m-edit" class="modal" onclick="backdropClose(event,'m-edit')">
+    <div class="modal-box lg glass">
+      <div class="row"><h3>Edit Menu</h3><button class="btn-x" onclick="resetForm();toggleModal('m-edit',0)">✕</button></div>
       <form id="f-menu" class="edit-form" onsubmit="saveMenu(event)">
         <input id="f-name" placeholder="Nama menu" required>
-        <select id="f-cat">
-          <option>Makanan</option>
-          <option>Minuman</option>
-          <option>Lainnya</option>
-        </select>
+        <select id="f-cat"><option>Makanan</option><option>Minuman</option><option>Lainnya</option></select>
         <input id="f-price" type="number" min="1000" placeholder="Harga (Rp)" required>
         <input id="f-icon" value="🍽️" maxlength="4" placeholder="Emoji">
         <div class="edit-actions">
@@ -112,41 +83,34 @@
           <button type="button" id="f-cancel" class="btn-cancel" onclick="resetForm()">Batal</button>
         </div>
       </form>
-
-      <div class="row-between divider">
+      <div class="row divider">
         <span>Daftar Menu Saat Ini</span>
-        <button class="btn-edit" onclick="resetDefaultMenu()">↻ Reset Menu Default</button>
+        <button class="btn-edit" onclick="resetDefault()">↻ Reset Menu Default</button>
       </div>
       <div id="edit-list" class="h-list"></div>
     </div>
   </div>
 
-  <!-- Modal Riwayat Transaksi -->
-  <div id="m-history" class="modal" onclick="backdropClose(event, 'm-history')">
-    <div class="modal-box lg">
-      <div class="row-between">
-        <h3>Riwayat Transaksi</h3>
-        <button class="btn-close" onclick="toggleModal('m-history', 0)">✕</button>
-      </div>
-      <div class="row-between box-info">
-        <span>Transaksi: <b id="h-trx">0</b></span>
-        <span>Pendapatan: <b id="h-inc">Rp 0</b></span>
-      </div>
+  <!-- Modal Riwayat -->
+  <div id="m-history" class="modal" onclick="backdropClose(event,'m-history')">
+    <div class="modal-box lg glass">
+      <div class="row"><h3>Riwayat Transaksi</h3><button class="btn-x" onclick="toggleModal('m-history',0)">✕</button></div>
+      <div class="row box-info"><span>Transaksi: <b id="h-trx">0</b></span><span>Pendapatan: <b id="h-inc">Rp 0</b></span></div>
       <div id="h-list" class="h-list"></div>
-      <div class="row-between">
+      <div class="row">
         <button class="btn-del" onclick="clearHistory()">Kosongkan Riwayat</button>
         <button class="btn-export" onclick="exportCSV()">Ekspor CSV</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Struk Pembayaran -->
-  <div id="m-receipt" class="modal" onclick="backdropClose(event, 'm-receipt')">
+  <!-- Modal Struk -->
+  <div id="m-receipt" class="modal" onclick="backdropClose(event,'m-receipt')">
     <div class="modal-box receipt-box">
       <div id="receipt-body"></div>
       <div class="flex no-print">
         <button class="btn-main" onclick="window.print()">Cetak Struk</button>
-        <button class="btn-cancel show-btn" onclick="toggleModal('m-receipt', 0)">Tutup</button>
+        <button class="btn-cancel show-btn" onclick="toggleModal('m-receipt',0)">Tutup</button>
       </div>
     </div>
   </div>
