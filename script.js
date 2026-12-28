@@ -18,12 +18,32 @@ const $ = id => document.getElementById(id);
 const rp = n => "Rp " + n.toLocaleString("id-ID");
 
 const defaultMenu = [
-  { id: 1, name: "Es Kopi Susu", cat: "Minuman", price: 22000, icon: "🧋" },
-  { id: 2, name: "Americano", cat: "Minuman", price: 18000, icon: "☕" },
-  { id: 3, name: "Matcha Latte", cat: "Minuman", price: 25000, icon: "🍵" },
-  { id: 4, name: "Croissant", cat: "Makanan", price: 20000, icon: "🥐" },
-  { id: 5, name: "Ayam Katsu", cat: "Makanan", price: 32000, icon: "🍛" },
-  { id: 6, name: "Kentang Goreng", cat: "Lainnya", price: 18000, icon: "🍟" }
+   { id: 1, name: "Es Kopi Susu Oktagon", cat: "Minuman", price: 24000, icon: "🧋" },
+  { id: 2, name: "Americano (Hot/Ice)", cat: "Minuman", price: 20000, icon: "☕" },
+  { id: 3, name: "Caffe Latte", cat: "Minuman", price: 26000, icon: "🥛" },
+  { id: 4, name: "Cappuccino", cat: "Minuman", price: 26000, icon: "☕" },
+  { id: 5, name: "Caramel Macchiato", cat: "Minuman", price: 29000, icon: "🍮" },
+  { id: 6, name: "V60 Manual Brew", cat: "Minuman", price: 28000, icon: "🫖" },
+  { id: 7, name: "Matcha Latte", cat: "Minuman", price: 28000, icon: "🍵" },
+  { id: 8, name: "Red Velvet Latte", cat: "Minuman", price: 27000, icon: "🥤" },
+  { id: 9, name: "Belgian Chocolate", cat: "Minuman", price: 28000, icon: "🍫" },
+  { id: 10, name: "Lychee Iced Tea", cat: "Minuman", price: 22000, icon: "🍹" },
+
+  { id: 11, name: "Chicken Katsu Curry", cat: "Makanan", price: 36000, icon: "🍛" },
+  { id: 12, name: "Nasi Goreng Oktagon", cat: "Makanan", price: 34000, icon: "🍳" },
+  { id: 13, name: "Beef Teriyaki Bowl", cat: "Makanan", price: 42000, icon: "🥩" },
+  { id: 14, name: "Spaghetti Carbonara", cat: "Makanan", price: 38000, icon: "🍝" },
+  { id: 15, name: "Spaghetti Aglio Olio", cat: "Makanan", price: 35000, icon: "🍝" },
+  { id: 16, name: "Chicken Salted Egg", cat: "Makanan", price: 36000, icon: "🍗" },
+  { id: 17, name: "Club Sandwich", cat: "Makanan", price: 32000, icon: "🥪" },
+  { id: 18, name: "Beef Burger & Fries", cat: "Makanan", price: 45000, icon: "🍔" },
+
+  { id: 19, name: "Butter Croissant", cat: "Lainnya", price: 22000, icon: "🥐" },
+  { id: 20, name: "Pain au Chocolat", cat: "Lainnya", price: 25000, icon: "🥐" },
+  { id: 21, name: "Burnt Cheesecake", cat: "Lainnya", price: 32000, icon: "🍰" },
+  { id: 22, name: "Truffle French Fries", cat: "Lainnya", price: 24000, icon: "🍟" },
+  { id: 23, name: "Mix Platter", cat: "Lainnya", price: 38000, icon: "🍤" },
+  { id: 24, name: "Air Mineral", cat: "Lainnya", price: 10000, icon: "💧" }
 ];
 
 let menu = [];
