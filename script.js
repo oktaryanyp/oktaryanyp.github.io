@@ -1,11 +1,11 @@
 // Ganti dengan firebaseConfig milikmu
 const firebaseConfig = {
-  apiKey: "ISI_API_KEY",
-  authDomain: "ISI_AUTH_DOMAIN",
-  projectId: "ISI_PROJECT_ID",
-  storageBucket: "ISI_STORAGE_BUCKET",
-  messagingSenderId: "ISI_MESSAGING_SENDER_ID",
-  appId: "ISI_APP_ID"
+  apiKey: "AIzaSyA-OQ-Er-q7yH9f5rTGWKPWNBvNipDZ0V0",
+  authDomain: "pos-oktagon.firebaseapp.com",
+  projectId: "pos-oktagon",
+  storageBucket: "pos-oktagon.firebasestorage.app",
+  messagingSenderId: "907117781962",
+  appId: "1:907117781962:web:43f372d6917ae1ec862533"
 };
 
 firebase.initializeApp(firebaseConfig);
