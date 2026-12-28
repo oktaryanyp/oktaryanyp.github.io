@@ -249,7 +249,7 @@ function checkout() {
 
   $("receipt-body").innerHTML = `
     <div class="r-head">
-      <h3>OKTAGON</h3>
+      <h3 class="brand-receipt">oktagon</h3>
       <small>${trx.id} • ${trx.time}</small><br>
       <small>${trx.customer} • ${trx.type} • ${trx.pay}</small>
     </div>

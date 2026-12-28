@@ -54,17 +54,30 @@ button { cursor: pointer; border: none; background: none; font-size: 14px; color
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.05), inset 0 1px 0 #fff;
 }
 
-/* Logo OKTAGON gaya minimalis modern */
+/* Logo oktagon bergaya chunky organik */
 .brand {
-  font-size: 18px;
-  font-weight: 900;
-  letter-spacing: 0.18em;
-  color: var(--dark);
-  padding: 6px 12px;
-  border-radius: 12px;
-  background: #fff;
-  border: 1px solid var(--line);
+  font-family: 'Bagel Fat One', 'Arial Black', sans-serif;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: lowercase;
+  color: #232323;
+  padding: 4px 8px;
+  background: transparent;
+  border: none;
   white-space: nowrap;
+  user-select: none;
+}
+
+/* Opsional: samakan gaya logo di struk */
+.brand-receipt {
+  font-family: 'Bagel Fat One', 'Arial Black', sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  color: #232323;
+  margin-bottom: 4px;
 }
 
 /* Tab Navigasi Utama */
@@ -341,7 +354,11 @@ input[readonly] { background: #f4f4f5; color: var(--muted); }
     padding: 12px;
     border-radius: 20px;
   }
-  .brand { text-align: center; font-size: 16px; }
+  .brand {
+    text-align: center;
+    font-size: 24px;
+    padding: 2px 0;
+  }
   .nav-tabs { width: 100%; }
   .nav-tab { flex: 1; text-align: center; padding: 8px 6px; font-size: 12px; }
 
