@@ -327,6 +327,9 @@ input[readonly] { background: #f4f4f5; color: var(--muted); }
 .r-foot { font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
 .r-thanks { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; }
 
+/* Default (Desktop) */
+.panel-backdrop { display: none; }
+
 /* Responsif & UX Smartphone */
 @media (max-width: 768px) {
   .main { padding: 12px 12px 110px; }
@@ -370,7 +373,8 @@ input[readonly] { background: #f4f4f5; color: var(--muted); }
   .card p { font-size: 13px; margin-bottom: 8px; }
   .pick-tag { padding: 7px; font-size: 12px; border-radius: 12px; }
 
-  .order-panel.open {
+  /* Animasi Bottom Sheet iOS (Naik & Turun dari Bawah) */
+  .order-panel {
     position: fixed;
     left: 0;
     right: 0;
@@ -382,8 +386,37 @@ input[readonly] { background: #f4f4f5; color: var(--muted); }
     padding: 18px 16px 24px;
     border-radius: 28px 28px 0 0;
     z-index: 25;
+    opacity: 1;
+    pointer-events: none;
+    transform: translateY(105%);
+    transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
   }
 
+  .order-panel.open {
+    width: 100vw;
+    margin: 0;
+    padding: 18px 16px 24px;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .panel-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(24, 24, 27, 0.32);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 24;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .panel-backdrop.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
   .opt, .btn-main { padding: 12px; }
   .qty button { width: 32px; height: 32px; font-size: 16px; }
   .modal { padding: 10px; }

@@ -28,12 +28,16 @@ const calcTotal = () => {
   return { sub, discPct, disc, total, paid, change: paid - total };
 };
 
-const togglePanel = (force) => $("order-panel").classList.toggle("open", force);
+const togglePanel = (force) => {
+  const isOpen = $("order-panel").classList.toggle("open", force);
+  $("panel-backdrop").classList.toggle("show", isOpen);
+};
 const toggleModal = (id, show) => $(id).classList.toggle("show", !!show);
 const closeAllModals = () => {
   resetForm();
   ["m-edit", "m-history", "m-receipt"].forEach(id => toggleModal(id, 0));
 };
+
 const backdropClose = (e, id) => {
   if (e.target.id === id) {
     if (id === "m-edit") resetForm();
