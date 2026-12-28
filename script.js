@@ -1,3 +1,19 @@
+// === KONFIGURASI FIREBASE (GANTI DENGAN MILIKMU) ===
+const firebaseConfig = {
+  apiKey: "AIzaSyA-OQ-Er-q7yH9f5rTGWKPWNBvNipDZ0V0",
+  authDomain: "pos-oktagon.firebaseapp.com",
+  projectId: "pos-oktagon",
+  storageBucket: "pos-oktagon.firebasestorage.app",
+  messagingSenderId: "907117781962",
+  appId: "1:907117781962:web:43f372d6917ae1ec862533"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const menuRef = db.collection("pos_oktagon").doc("menu");
+const historyRef = db.collection("pos_oktagon").doc("history");
+
+// === VARIABEL & HELPER ===
 const $ = id => document.getElementById(id);
 const rp = n => "Rp " + n.toLocaleString("id-ID");
 
@@ -10,14 +26,30 @@ const defaultMenu = [
   { id: 6, name: "Kentang Goreng", cat: "Lainnya", price: 18000, icon: "🍟" }
 ];
 
-let menu = JSON.parse(localStorage.getItem("kafe_menu")) || [...defaultMenu];
-let history = JSON.parse(localStorage.getItem("kafe_history")) || [];
+let menu = [];
+let history = [];
 let cart = [], activeCat = "Semua", orderType = "Dine In", payMethod = "Tunai", editId = null;
 
-const save = () => {
-  localStorage.setItem("kafe_menu", JSON.stringify(menu));
-  localStorage.setItem("kafe_history", JSON.stringify(history));
-};
+// Simpan data ke Cloud Firestore
+const saveMenuDB = () => menuRef.set({ items: menu });
+const saveHistoryDB = () => historyRef.set({ items: history });
+
+// Sinkronisasi Real-Time antar perangkat
+menuRef.onSnapshot(doc => {
+  if (doc.exists && doc.data().items) {
+    menu = doc.data().items;
+  } else {
+    menu = defaultMenu.map(item => ({ ...item }));
+    saveMenuDB();
+  }
+  renderMenu();
+  if ($("m-edit").classList.contains("show")) openEditMenu();
+});
+
+historyRef.onSnapshot(doc => {
+  history = (doc.exists && doc.data().items) ? doc.data().items : [];
+  if ($("m-history").classList.contains("show")) openHistory();
+});
 
 const calcTotal = () => {
   let sub = 0, disc = 0;
@@ -127,11 +159,9 @@ function saveMenu(e) {
     menu.push({ id: Date.now(), ...data });
   }
 
-  save();
+  saveMenuDB();
   resetForm();
-  renderMenu();
   renderCart();
-  openEditMenu();
 }
 
 function deleteMenu(id) {
@@ -140,10 +170,8 @@ function deleteMenu(id) {
   menu = menu.filter(m => m.id !== id);
   cart = cart.filter(c => c.id !== id);
   if (!cart.length) togglePanel(false);
-  save();
-  renderMenu();
+  saveMenuDB();
   renderCart();
-  openEditMenu();
 }
 
 function resetDefaultMenu() {
@@ -152,10 +180,8 @@ function resetDefaultMenu() {
   cart = [];
   resetForm();
   togglePanel(false);
-  save();
-  renderMenu();
+  saveMenuDB();
   renderCart();
-  openEditMenu();
 }
 
 // --- KERANJANG & DISKON PER ITEM ---
@@ -330,7 +356,7 @@ function checkout() {
   };
 
   history.unshift(trx);
-  save();
+  saveHistoryDB();
   clearCart();
   showReceipt(trx);
 }
@@ -389,9 +415,8 @@ function exportCSV() {
 function clearHistory() {
   if (!confirm("Kosongkan semua riwayat?")) return;
   history = [];
-  save();
-  openHistory();
+  saveHistoryDB();
 }
 
 $("search").addEventListener("input", renderMenu);
-renderCats(); renderMenu(); renderCart();
+renderCats(); renderCart();
