@@ -20,19 +20,25 @@ const save = () => {
 };
 
 const calcTotal = () => {
-  const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
-  const discPct = Math.min(100, Math.max(0, +$("in-disc").value || 0));
-  const disc = Math.round(sub * discPct / 100);
+  let sub = 0, disc = 0;
+  cart.forEach(i => {
+    const raw = i.price * i.qty;
+    const pct = Math.min(100, Math.max(0, i.disc || 0));
+    sub += raw;
+    disc += Math.round(raw * pct / 100);
+  });
   const total = sub - disc;
   const paid = payMethod === "Tunai" ? (+$("in-pay").value || 0) : total;
-  return { sub, discPct, disc, total, paid, change: paid - total };
+  return { sub, disc, total, paid, change: paid - total };
 };
 
 const togglePanel = (force) => {
   const isOpen = $("order-panel").classList.toggle("open", force);
-  $("panel-backdrop").classList.toggle("show", isOpen);
+  if ($("panel-backdrop")) $("panel-backdrop").classList.toggle("show", isOpen);
 };
+
 const toggleModal = (id, show) => $(id).classList.toggle("show", !!show);
+
 const closeAllModals = () => {
   resetForm();
   ["m-edit", "m-history", "m-receipt"].forEach(id => toggleModal(id, 0));
@@ -152,10 +158,10 @@ function resetDefaultMenu() {
   openEditMenu();
 }
 
-// --- KERANJANG ---
+// --- KERANJANG & DISKON PER ITEM ---
 function addCart(id) {
   const item = cart.find(c => c.id === id);
-  item ? item.qty++ : cart.push({ ...menu.find(m => m.id === id), qty: 1 });
+  item ? item.qty++ : cart.push({ ...menu.find(m => m.id === id), qty: 1, disc: 0 });
   if (window.innerWidth > 768) togglePanel(true);
   renderMenu();
   renderCart();
@@ -171,9 +177,24 @@ function qty(id, d) {
   renderCart();
 }
 
+function setItemDisc(id, val) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.disc = Math.min(100, Math.max(0, +val || 0));
+
+  const raw = item.price * item.qty;
+  const net = raw - Math.round(raw * item.disc / 100);
+  const priceEl = $("item-price-" + id);
+  if (priceEl) {
+    priceEl.innerHTML = item.disc > 0
+      ? `<span class="price-cut">${rp(raw)}</span>${rp(net)}`
+      : rp(raw);
+  }
+  updateSummary();
+}
+
 function clearCart() {
   cart = [];
-  $("in-disc").value = 0;
   $("in-pay").value = "";
   $("in-customer").value = "";
   togglePanel(false);
@@ -182,18 +203,38 @@ function clearCart() {
 }
 
 function renderCart() {
-  $("cart-items").innerHTML = cart.length ? cart.map(i => `
-    <div class="row-between cart-row">
-      <div><b>${i.name}</b><br><small>${rp(i.price * i.qty)}</small></div>
-      <div class="flex qty">
-        <button onclick="qty(${i.id},-1)">-</button>
-        <span>${i.qty}</span>
-        <button onclick="qty(${i.id},1)">+</button>
+  $("cart-items").innerHTML = cart.length ? cart.map(i => {
+    const raw = i.price * i.qty;
+    const net = raw - Math.round(raw * (i.disc || 0) / 100);
+    return `
+      <div class="cart-row">
+        <div class="row-between">
+          <div>
+            <b>${i.name}</b><br>
+            <small id="item-price-${i.id}">
+              ${i.disc > 0 ? `<span class="price-cut">${rp(raw)}</span>${rp(net)}` : rp(raw)}
+            </small>
+          </div>
+          <div class="flex qty">
+            <button onclick="qty(${i.id},-1)">-</button>
+            <span>${i.qty}</span>
+            <button onclick="qty(${i.id},1)">+</button>
+          </div>
+        </div>
+        <div class="item-disc">
+          <span>Diskon:</span>
+          <input type="number" min="0" max="100" value="${i.disc || 0}" oninput="setItemDisc(${i.id}, this.value)">
+          <span>%</span>
+        </div>
       </div>
-    </div>
-  `).join("") : `<p class="empty">Belum ada pesanan</p>`;
+    `;
+  }).join("") : `<p class="empty">Belum ada pesanan</p>`;
 
-  const { sub, total, paid, change } = calcTotal();
+  updateSummary();
+}
+
+function updateSummary() {
+  const { sub, disc, total, paid, change } = calcTotal();
   const payInput = $("in-pay");
 
   if (payMethod !== "Tunai") {
@@ -207,6 +248,7 @@ function renderCart() {
   const countNum = cart.reduce((s, i) => s + i.qty, 0);
 
   $("subtotal").textContent = rp(sub);
+  $("total-disc").textContent = "-" + rp(disc);
   $("total").textContent = totalText;
   $("nav-total").textContent = totalText;
   $("nav-count").textContent = countNum;
@@ -223,21 +265,21 @@ function setOpt(btn, kind) {
   } else {
     payMethod = btn.textContent;
     if (payMethod === "Tunai") $("in-pay").value = "";
-    renderCart();
+    updateSummary();
   }
 }
 
-// Fungsi terpisah agar bisa dipakai saat checkout maupun cetak ulang dari riwayat
+// --- CHECKOUT, STRUK & RIWAYAT ---
 function showReceipt(trx) {
   const itemsHtml = trx.items.map(i => {
     if (typeof i === "string") {
       return `<div class="row-between"><span>${i}</span><span></span></div>`;
     }
-    return `<div class="row-between"><span>${i.name} (${i.qty}x)</span><span>${rp(i.sub)}</span></div>`;
+    const discTag = i.disc ? ` <small>(-${i.disc}%)</small>` : "";
+    return `<div class="row-between"><span>${i.name} (${i.qty}x)${discTag}</span><span>${rp(i.sub)}</span></div>`;
   }).join("");
 
   const sub = trx.sub ?? trx.total;
-  const discPct = trx.discPct || 0;
   const disc = trx.disc || 0;
   const paid = trx.paid ?? trx.total;
   const change = trx.change || 0;
@@ -251,7 +293,7 @@ function showReceipt(trx) {
     <div class="r-items">${itemsHtml}</div>
     <div class="r-foot">
       <div class="row-between"><span>Subtotal</span><span>${rp(sub)}</span></div>
-      <div class="row-between"><span>Diskon (${discPct}%)</span><span>-${rp(disc)}</span></div>
+      <div class="row-between"><span>Total Diskon</span><span>-${rp(disc)}</span></div>
       <div class="row-between total"><span>Total Bayar</span><span>${rp(trx.total)}</span></div>
       <div class="row-between"><span>Bayar</span><span>${rp(paid)}</span></div>
       <div class="row-between"><span>Kembali</span><b>${rp(change)}</b></div>
@@ -264,7 +306,7 @@ function showReceipt(trx) {
 
 function checkout() {
   if (!cart.length) return alert("Keranjang masih kosong!");
-  const { sub, discPct, disc, total, paid, change } = calcTotal();
+  const { sub, disc, total, paid, change } = calcTotal();
   if (paid < total) return alert("Uang pembayaran kurang!");
 
   const customer = $("in-customer").value.trim() || "Pelanggan Umum";
@@ -274,8 +316,17 @@ function checkout() {
     customer,
     type: orderType,
     pay: payMethod,
-    items: cart.map(i => ({ name: i.name, qty: i.qty, sub: i.price * i.qty })),
-    sub, discPct, disc, total, paid, change
+    items: cart.map(i => {
+      const raw = i.price * i.qty;
+      const pct = Math.min(100, Math.max(0, i.disc || 0));
+      return {
+        name: i.name,
+        qty: i.qty,
+        disc: pct,
+        sub: raw - Math.round(raw * pct / 100)
+      };
+    }),
+    sub, disc, total, paid, change
   };
 
   history.unshift(trx);
@@ -293,9 +344,9 @@ function openHistory() {
         <b>${h.id} • ${h.customer || "Umum"}</b>
         <b>${rp(h.total)}</b>
       </div>
-      <small>${h.time} • ${h.type} • ${h.pay} • Diskon ${h.discPct || 0}%</small>
+      <small>${h.time} • ${h.type} • ${h.pay} • Diskon ${rp(h.disc || 0)}</small>
       <div class="row-between h-foot">
-        <span>${h.items.map(i => typeof i === "string" ? i : `${i.name} (${i.qty}x)`).join(", ")}</span>
+        <span>${h.items.map(i => typeof i === "string" ? i : `${i.name} (${i.qty}x${i.disc ? `, -${i.disc}%` : ""})`).join(", ")}</span>
         <button class="btn-reprint" onclick="reprintReceipt(${idx})">Cetak Struk</button>
       </div>
     </div>
@@ -312,16 +363,15 @@ function reprintReceipt(idx) {
 
 function exportCSV() {
   if (!history.length) return alert("Belum ada riwayat untuk diekspor!");
-  const header = ["No Transaksi", "Waktu", "Pelanggan/Meja", "Tipe", "Pembayaran", "Items", "Subtotal", "Diskon (%)", "Potongan", "Total", "Bayar", "Kembali"];
+  const header = ["No Transaksi", "Waktu", "Pelanggan/Meja", "Tipe", "Pembayaran", "Items", "Subtotal", "Total Diskon", "Total", "Bayar", "Kembali"];
   const rows = history.map(h => [
     h.id,
     `"${h.time}"`,
     `"${(h.customer || "Pelanggan Umum").replace(/"/g, '""')}"`,
     h.type,
     h.pay,
-    `"${h.items.map(i => typeof i === "string" ? i : `${i.name} (${i.qty}x)`).join(", ")}"`,
+    `"${h.items.map(i => typeof i === "string" ? i : `${i.name} (${i.qty}x${i.disc ? ` -${i.disc}%` : ""})`).join(", ")}"`,
     h.sub ?? h.total,
-    h.discPct || 0,
     h.disc || 0,
     h.total,
     h.paid ?? h.total,
