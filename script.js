@@ -195,7 +195,7 @@ function deleteMenu(id) {
 }
 
 function resetDefaultMenu() {
-  if (!confirm("Kembalikan ke 6 menu bawaan? Perubahan menu saat ini akan diganti.")) return;
+  if (!confirm("Kembalikan ke menu bawaan? Perubahan menu saat ini akan diganti.")) return;
   menu = defaultMenu.map(item => ({ ...item }));
   cart = [];
   resetForm();
