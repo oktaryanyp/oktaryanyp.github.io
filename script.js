@@ -227,7 +227,41 @@ function setOpt(btn, kind) {
   }
 }
 
-// --- CHECKOUT, STRUK & RIWAYAT ---
+// Fungsi terpisah agar bisa dipakai saat checkout maupun cetak ulang dari riwayat
+function showReceipt(trx) {
+  const itemsHtml = trx.items.map(i => {
+    if (typeof i === "string") {
+      return `<div class="row-between"><span>${i}</span><span></span></div>`;
+    }
+    return `<div class="row-between"><span>${i.name} (${i.qty}x)</span><span>${rp(i.sub)}</span></div>`;
+  }).join("");
+
+  const sub = trx.sub ?? trx.total;
+  const discPct = trx.discPct || 0;
+  const disc = trx.disc || 0;
+  const paid = trx.paid ?? trx.total;
+  const change = trx.change || 0;
+
+  $("receipt-body").innerHTML = `
+    <div class="r-head">
+      <h3 class="brand-receipt">oktagon</h3>
+      <small>${trx.id} • ${trx.time}</small><br>
+      <small>${trx.customer || "Pelanggan Umum"} • ${trx.type} • ${trx.pay}</small>
+    </div>
+    <div class="r-items">${itemsHtml}</div>
+    <div class="r-foot">
+      <div class="row-between"><span>Subtotal</span><span>${rp(sub)}</span></div>
+      <div class="row-between"><span>Diskon (${discPct}%)</span><span>-${rp(disc)}</span></div>
+      <div class="row-between total"><span>Total Bayar</span><span>${rp(trx.total)}</span></div>
+      <div class="row-between"><span>Bayar</span><span>${rp(paid)}</span></div>
+      <div class="row-between"><span>Kembali</span><b>${rp(change)}</b></div>
+    </div>
+    <p class="r-thanks">Terima kasih atas kunjungan Anda!</p>
+  `;
+
+  toggleModal("m-receipt", 1);
+}
+
 function checkout() {
   if (!cart.length) return alert("Keranjang masih kosong!");
   const { sub, discPct, disc, total, paid, change } = calcTotal();
@@ -246,41 +280,34 @@ function checkout() {
 
   history.unshift(trx);
   save();
-
-  $("receipt-body").innerHTML = `
-    <div class="r-head">
-      <h3 class="brand-receipt">oktagon</h3>
-      <small>${trx.id} • ${trx.time}</small><br>
-      <small>${trx.customer} • ${trx.type} • ${trx.pay}</small>
-    </div>
-    <div class="r-items">
-      ${trx.items.map(i => `<div class="row-between"><span>${i.name} (${i.qty}x)</span><span>${rp(i.sub)}</span></div>`).join("")}
-    </div>
-    <div class="r-foot">
-      <div class="row-between"><span>Subtotal</span><span>${rp(trx.sub)}</span></div>
-      <div class="row-between"><span>Diskon (${trx.discPct}%)</span><span>-${rp(trx.disc)}</span></div>
-      <div class="row-between total"><span>Total Bayar</span><span>${rp(trx.total)}</span></div>
-      <div class="row-between"><span>Bayar</span><span>${rp(trx.paid)}</span></div>
-      <div class="row-between"><span>Kembali</span><b>${rp(trx.change)}</b></div>
-    </div>
-    <p class="r-thanks">Terima kasih atas kunjungan Anda!</p>
-  `;
-
   clearCart();
-  toggleModal("m-receipt", 1);
+  showReceipt(trx);
 }
 
 function openHistory() {
   $("h-trx").textContent = history.length;
   $("h-inc").textContent = rp(history.reduce((s, h) => s + h.total, 0));
-  $("h-list").innerHTML = history.length ? history.map(h => `
+  $("h-list").innerHTML = history.length ? history.map((h, idx) => `
     <div class="h-item">
-      <div class="row-between"><b>${h.id} • ${h.customer || "Umum"}</b><b>${rp(h.total)}</b></div>
+      <div class="row-between">
+        <b>${h.id} • ${h.customer || "Umum"}</b>
+        <b>${rp(h.total)}</b>
+      </div>
       <small>${h.time} • ${h.type} • ${h.pay} • Diskon ${h.discPct || 0}%</small>
-      <div>${h.items.map(i => typeof i === "string" ? i : `${i.name} (${i.qty}x)`).join(", ")}</div>
+      <div class="row-between h-foot">
+        <span>${h.items.map(i => typeof i === "string" ? i : `${i.name} (${i.qty}x)`).join(", ")}</span>
+        <button class="btn-reprint" onclick="reprintReceipt(${idx})">Cetak Struk</button>
+      </div>
     </div>
   `).join("") : `<p class="empty">Belum ada riwayat.</p>`;
   toggleModal("m-history", 1);
+}
+
+function reprintReceipt(idx) {
+  const trx = history[idx];
+  if (!trx) return;
+  toggleModal("m-history", 0);
+  showReceipt(trx);
 }
 
 function exportCSV() {
