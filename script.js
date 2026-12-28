@@ -139,9 +139,16 @@ function renderEditList() {
 
 function startEdit(id) {
   const m = menu.find(x => x.id === id); if (!m) return;
-  editId = id; $("f-name").value = m.name; $("f-cat").value = m.cat; $("f-price").value = m.price; $("f-icon").value = m.icon;
-  $("f-submit").textContent = "Simpan Perubahan"; $("f-cancel").classList.remove("hide");
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  editId = id;
+  $("f-name").value = m.name;
+  $("f-cat").value = m.cat;
+  $("f-price").value = m.price;
+  $("f-icon").value = m.icon;
+  $("f-submit").textContent = "Simpan Perubahan";
+  $("f-cancel").classList.remove("hide");
+
+  // Scroll wadah .main ke paling atas dengan mulus
+  document.querySelector(".main")?.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function resetForm() {
